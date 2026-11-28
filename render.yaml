@@ -3,12 +3,14 @@ services:
     name: qa-automation-portal
     runtime: node
     plan: free
-    buildCommand: npm install && npm run build
+    buildCommand: npm install --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: PUBLIC_BASE_URL
+        value: https://qa-automation-portal.onrender.com
       - key: AUTH_MODE
         value: firebase
       - key: ACCESS_CONTROL_MODE
