@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.pem
+.firebase-service-account.json
+.DS_Store
+coverage
+.vite
+data

@@ -1,0 +1,67 @@
+projects:
+  - id: commerce
+    name: Commerce Platform
+    repoOwner: AbhinavK98
+    repoName: qa-playwright-sample
+    workflowId: playwright.yml
+    defaultBranch: main
+    installationId: "186569765"
+    workstreams:
+      - id: order-management
+        name: Order Management
+        scenarios:
+          - id: forms
+            name: Forms
+            testCases:
+              - id: create-order
+                name: Create order
+                describe: Create order
+              - id: edit-order
+                name: Edit order
+                describe: Edit order
+          - id: reports
+            name: Reports
+            testCases:
+              - id: order-summary
+                name: Order summary report
+                describe: Order summary report
+      - id: catalog
+        name: Product Catalog
+        scenarios:
+          - id: search
+            name: Search
+            testCases:
+              - id: keyword-search
+                name: Keyword search
+                describe: Keyword search
+  - id: billing
+    name: Billing Suite
+    repoOwner: acme
+    repoName: billing-e2e
+    workflowId: playwright.yml
+    defaultBranch: main
+    installationId: "1"
+    workstreams:
+      - id: invoices
+        name: Invoices
+        scenarios:
+          - id: generation
+            name: Generation
+            testCases:
+              - id: monthly-invoice
+                name: Monthly invoice
+                describe: Monthly invoice
+
+environments:
+  global:
+    - id: staging
+      name: Staging
+      baseUrl: https://staging.example.test
+    - id: prod-read
+      name: Production (read-only)
+      baseUrl: https://www.example.test
+  projects:
+    commerce:
+      - id: qa
+        name: Commerce QA
+        baseUrl: https://qa.commerce.example.test
