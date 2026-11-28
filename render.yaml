@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: qa-automation-portal
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUTH_MODE
+        value: firebase
+      - key: ACCESS_CONTROL_MODE
+        value: open
+      - key: BOOTSTRAP_SUPERADMIN_EMAIL
+        value: admin@local.dev
+      - key: USE_MEMORY_DB
+        value: "false"
+      - key: MOCK_GITHUB
+        value: "false"
+      - key: FIREBASE_PROJECT_ID
+        value: qa-automation-portal-ebd28
+      - key: GITHUB_APP_ID
+        value: "5955889"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_CLIENT_EMAIL
+        sync: false
+      - key: FIREBASE_PRIVATE_KEY
+        sync: false
+      - key: GITHUB_APP_PRIVATE_KEY
+        sync: false
