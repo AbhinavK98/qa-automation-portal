@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
 import { Link, useParams } from "react-router-dom";
 import { runDetailsSchema, ticketSchema } from "../../shared/schemas";
 import { api } from "../lib/api";
@@ -37,10 +38,10 @@ export function RunDetailPage() {
   if (!data) {
     return (
       <div className="space-y-4">
-        <div className="motion-skeleton motion-loop h-14 w-72 rounded-lg" />
+        <div className="motion-skeleton motion-loop h-14 w-72 max-w-full rounded-lg" />
         <div className="grid gap-4 lg:grid-cols-2">
-          <div className="motion-skeleton motion-loop h-64 rounded-xl border border-ink-700" />
-          <div className="motion-skeleton motion-loop h-64 rounded-xl border border-ink-700" />
+          <div className="motion-skeleton motion-loop h-64 rounded-xl border border-slate-200" />
+          <div className="motion-skeleton motion-loop h-64 rounded-xl border border-slate-200" />
         </div>
       </div>
     );
@@ -101,7 +102,7 @@ export function RunDetailPage() {
       </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <div className="enterprise-card p-4">
+        <div style={{ "--card-index": 0 } as CSSProperties} className="enterprise-card motion-card-enter p-4">
           <h2 className="text-sm font-semibold text-slate-900">Jobs</h2>
           {data.jobs.map((job) => (
             <div key={job.id} className="mt-3">
@@ -127,12 +128,12 @@ export function RunDetailPage() {
             </div>
           ))}
         </div>
-        <div className="rounded-[10px] border border-slate-200 bg-slate-900 p-4 text-slate-100">
+        <div style={{ "--card-index": 1 } as CSSProperties} className="motion-card-enter rounded-[10px] border border-slate-200 bg-slate-900 p-4 text-slate-100">
           <h2 className="text-sm font-semibold text-slate-100">Console</h2>
           <pre className="mt-2 max-h-80 overflow-auto font-mono text-xs text-emerald-300">{data.logs}</pre>
         </div>
       </div>
-      <div className="enterprise-card mt-4 p-4">
+      <div style={{ "--card-index": 2 } as CSSProperties} className="enterprise-card motion-card-enter mt-4 p-4">
         <h2 className="text-sm font-semibold text-slate-900">Artifacts</h2>
         <ul className="mt-2 space-y-2 text-sm text-slate-700">
           {data.artifacts.map((a) => (

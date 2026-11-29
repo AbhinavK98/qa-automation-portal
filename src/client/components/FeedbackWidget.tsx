@@ -194,7 +194,7 @@ export function FeedbackWidget({ open, onClose }: FeedbackWidgetProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Accent Strip */}
-        <div className="h-1 w-full bg-gradient-to-r from-[#2563eb] via-amber-400 to-[#2563eb]" />
+        <div className="h-1 w-full bg-gradient-to-r from-[#2563eb] via-[#4f46e5] to-[#0ea5e9]" />
 
         {/* Tabs Header */}
         <div className="flex items-center justify-between border-b border-slate-200 px-4 pt-3 sm:px-5">
@@ -301,9 +301,9 @@ export function FeedbackWidget({ open, onClose }: FeedbackWidgetProps) {
                     type="button"
                     onClick={() => setPriority(p.id)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
+                      "ui-pill inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
                       priority === p.id
-                        ? "border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
+                        ? "ui-pill-active border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
                         : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
                     )}
                   >

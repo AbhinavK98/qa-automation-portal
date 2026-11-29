@@ -26,12 +26,13 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
+        "ui-badge-pop inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium",
         tone,
         /* Stops pulsing when status is terminal so completed runs never look live */
         isLive && "motion-badge-live motion-loop",
       )}
     >
+      {isLive && <span className="h-1.5 w-1.5 rounded-full bg-[#2563eb]" />}
       {label}
     </span>
   );

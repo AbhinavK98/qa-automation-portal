@@ -806,6 +806,74 @@ button:active:not(:disabled),
 }
 
 /* ==========================================================================
+   Jitter-Style UI Elements Micro-Interactions
+   ========================================================================== */
+
+@keyframes uiPop {
+  0% {
+    transform: scale(0.94);
+    opacity: 0.7;
+  }
+  65% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes uiExpandIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ui-pill {
+  transition:
+    transform 180ms var(--ease-spring),
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.ui-pill:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ui-pill:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.ui-pill-active {
+  animation: uiPop 260ms var(--ease-spring) both;
+}
+
+.ui-badge-pop {
+  animation: uiPop 300ms var(--ease-spring) both;
+}
+
+.ui-expand-enter {
+  animation: uiExpandIn 240ms var(--ease-out) both;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--primary-blue);
+  transition: transform 160ms var(--ease-spring);
+}
+
+input[type="checkbox"]:checked {
+  transform: scale(1.06);
+}
+
+/* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */
 

@@ -152,9 +152,9 @@ export function RunsPage() {
                 setFilterEpoch((n) => n + 1);
               }}
               className={cn(
-                "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                "ui-pill rounded-full border px-2.5 py-1 text-xs font-medium",
                 statusFilter === pill.id
-                  ? "border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
+                  ? "ui-pill-active border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
                   : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
               )}
             >

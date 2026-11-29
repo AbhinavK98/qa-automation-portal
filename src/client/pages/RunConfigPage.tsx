@@ -155,9 +155,9 @@ export function RunConfigPage() {
                     setSelected([]);
                   }}
                   className={cn(
-                    "w-full rounded-[10px] border px-3.5 py-2.5 text-left text-sm transition-colors",
+                    "ui-pill w-full rounded-[10px] border px-3.5 py-2.5 text-left text-sm",
                     active
-                      ? "border-2 border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
+                      ? "ui-pill-active border-2 border-[#2563eb] bg-[#eff6ff] font-semibold text-[#2563eb]"
                       : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
                   )}
                 >
@@ -186,9 +186,9 @@ export function RunConfigPage() {
                   type="button"
                   onClick={() => setCategory(c.id)}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-[10px] border px-3.5 py-2.5 text-left transition-colors",
+                    "ui-pill flex w-full items-start gap-3 rounded-[10px] border px-3.5 py-2.5 text-left",
                     active
-                      ? "border-2 border-[#2563eb] bg-[#eff6ff]"
+                      ? "ui-pill-active border-2 border-[#2563eb] bg-[#eff6ff]"
                       : "border-slate-200 bg-white hover:bg-slate-50",
                   )}
                 >
@@ -254,9 +254,9 @@ export function RunConfigPage() {
                   type="button"
                   onClick={() => setEnvironmentId(e.id)}
                   className={cn(
-                    "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
+                    "ui-pill rounded-full border px-3.5 py-1.5 text-xs font-medium",
                     active
-                      ? "border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
+                      ? "ui-pill-active border-[#2563eb] bg-[#eff6ff] text-[#2563eb]"
                       : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
                   )}
                 >
@@ -323,7 +323,7 @@ export function RunConfigPage() {
               rows={3}
               value={testDataJson}
               onChange={(e) => setTestDataJson(e.target.value)}
-              className="mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800"
+              className="ui-expand-enter mt-2 w-full rounded-lg border border-slate-200 bg-slate-50 p-2.5 font-mono text-xs text-slate-800"
             />
           )}
         </div>
