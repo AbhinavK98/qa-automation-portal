@@ -935,6 +935,30 @@ input[type="checkbox"]:checked {
   will-change: transform;
 }
 
+.auth-3d-stage {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.auth-3d-model {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 180ms var(--ease-out);
+  will-change: transform;
+}
+
+.auth-3d-layer-1 { transform: translateZ(18px); }
+.auth-3d-layer-2 { transform: translateZ(42px); }
+.auth-3d-layer-3 { transform: translateZ(66px); }
+.auth-3d-layer-4 { transform: translateZ(86px); }
+
+@media (hover: none) {
+  .auth-3d-model {
+    transform: none !important;
+  }
+}
+
 /* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */

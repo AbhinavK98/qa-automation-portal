@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { Eye, EyeOff, Lock, Mail, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { CheckCircle2, Eye, EyeOff, Lock, Mail, Play, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { authConfigSchema, sessionSchema } from "../../shared/schemas";
 import { triggerWelcomeSplash } from "../components/WelcomeSplash";
 import { api } from "../lib/api";
 import { createPkce, setToken } from "../lib/auth";
 import { cn } from "../lib/cn";
-import { useMagnetic } from "../lib/motion3d";
+import { useMagnetic, useTilt3d } from "../lib/motion3d";
 import { ErrorBar, useNotify } from "../lib/notify";
 import { useSession } from "../lib/session";
 
@@ -31,6 +31,7 @@ export function LoginPage() {
 
   const signInMag = useMagnetic<HTMLButtonElement>(4);
   const signUpMag = useMagnetic<HTMLButtonElement>(4);
+  const model3d = useTilt3d<HTMLDivElement>(14);
 
   useEffect(() => {
     void api("/api/auth/config", authConfigSchema, { onInvalid: push }).then((cfg) => {
@@ -402,48 +403,97 @@ export function LoginPage() {
             )}
           </div>
 
-          {/* SLIDING OVERLAY PANEL (Desktop only: glides between right and left) */}
+          {/* SLIDING 3D OVERLAY PANEL (Desktop only: glides between right and left) */}
           <div
+            onPointerMove={model3d.onPointerMove}
+            onPointerLeave={model3d.onPointerLeave}
             className={cn(
-              "auth-overlay-transition pointer-events-auto absolute top-0 left-1/2 z-20 hidden h-full w-1/2 overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white lg:block",
+              "auth-overlay-transition auth-3d-stage pointer-events-auto absolute top-0 left-1/2 z-20 hidden h-full w-1/2 overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] text-white lg:block",
               isSignUp ? "-translate-x-full" : "translate-x-0",
             )}
           >
             {/* Ambient Orbs & Orbital Ring inside Sliding Overlay */}
             <div className="login-orb-1 motion-loop pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-blue-400/25 blur-3xl" />
             <div className="login-orb-2 motion-loop pointer-events-none absolute -right-14 bottom-10 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
-            <div className="orbit-ring-slow motion-loop pointer-events-none absolute top-1/2 left-1/2 -mt-48 -ml-48 h-96 w-96 rounded-full border border-dashed border-white/15" />
+            <div className="orbit-ring-slow motion-loop pointer-events-none absolute top-1/2 left-1/2 -mt-52 -ml-52 h-[416px] w-[416px] rounded-full border border-dashed border-white/15" />
 
-            <div className="relative z-10 flex h-full flex-col items-center justify-center p-10 text-center">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
+            <div className="relative z-10 flex h-full flex-col items-center justify-between p-9 text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
                 <Sparkles className="h-3.5 w-3.5 text-blue-200" />
-                <span>Playwright + Allure</span>
+                <span>Interactive 3D Workspace</span>
+              </div>
+
+              {/* Hover-Reactive 3D Layered Model */}
+              <div
+                ref={model3d.ref}
+                className="auth-3d-model tilt-3d-card relative my-4 w-full max-w-[300px] rounded-2xl border border-white/20 bg-white/10 p-5 text-left shadow-2xl backdrop-blur-md"
+              >
+                {/* Layer 1: Background Grid Glow */}
+                <div className="auth-3d-layer-1 flex items-center justify-between text-[11px] text-blue-100/85">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                    <span className="motion-badge-live motion-loop h-2 w-2 rounded-full bg-emerald-400" />
+                    Playwright Engine
+                  </span>
+                  <span className="font-mono text-[10px] text-blue-200">v1.49</span>
+                </div>
+
+                {/* Layer 2: Elevated Execution Card */}
+                <div className="auth-3d-layer-2 mt-3 rounded-xl border border-white/20 bg-slate-900/50 p-3 shadow-lg">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                      <Play className="h-3 w-3 fill-emerald-400 text-emerald-400" />
+                      Smoke Suite
+                    </span>
+                    <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                      100% PASS
+                    </span>
+                  </div>
+                  <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                    <div className="motion-skeleton motion-loop h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-300" />
+                  </div>
+                </div>
+
+                {/* Layer 3: Floating Allure & Auth Chip */}
+                <div className="auth-3d-layer-3 mt-3 flex items-center justify-between rounded-xl border border-white/20 bg-white/15 px-3 py-2 text-[11px] shadow-lg backdrop-blur-md">
+                  <span className="inline-flex items-center gap-1.5 font-medium text-white">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
+                    Allure Stream
+                  </span>
+                  <span className="rounded bg-white/20 px-1.5 py-0.5 font-mono text-[10px] text-white">
+                    206 Range
+                  </span>
+                </div>
+
+                {/* Layer 4: Floating 3D QA Core Badge */}
+                <div className="auth-3d-layer-4 pointer-events-none absolute -top-4 -right-4 flex h-11 w-11 items-center justify-center rounded-xl border border-white/30 bg-gradient-to-br from-blue-400 to-indigo-600 text-xs font-bold text-white shadow-xl">
+                  QA
+                </div>
               </div>
 
               {isSignUp ? (
-                <div key="overlay-signin" className="tab-content-enter space-y-4">
-                  <h2 className="text-2xl font-bold">Welcome Back!</h2>
+                <div key="overlay-signin" className="tab-content-enter space-y-3">
+                  <h2 className="text-xl font-bold">Welcome Back!</h2>
                   <p className="mx-auto max-w-xs text-xs leading-relaxed text-blue-100/85">
                     Already have an account? Sign in to monitor live GitHub Actions runs and inspect Allure reports.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsSignUp(false)}
-                    className="ui-pill mt-2 rounded-full border border-white/60 bg-white/10 px-7 py-2.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm hover:bg-white hover:text-[#1e3a8a]"
+                    className="ui-pill mt-1 rounded-full border border-white/60 bg-white/10 px-7 py-2 text-xs font-semibold tracking-wide text-white backdrop-blur-sm hover:bg-white hover:text-[#1e3a8a]"
                   >
                     ← Sign In
                   </button>
                 </div>
               ) : (
-                <div key="overlay-signup" className="tab-content-enter space-y-4">
-                  <h2 className="text-2xl font-bold">Hello, QA Engineer!</h2>
+                <div key="overlay-signup" className="tab-content-enter space-y-3">
+                  <h2 className="text-xl font-bold">Hello, QA Engineer!</h2>
                   <p className="mx-auto max-w-xs text-xs leading-relaxed text-blue-100/85">
-                    New to the QA Automation Portal? Create your account in seconds and start orchestrating Playwright suites.
+                    New to the portal? Create your account and start orchestrating Playwright suites in 3D.
                   </p>
                   <button
                     type="button"
                     onClick={() => setIsSignUp(true)}
-                    className="ui-pill mt-2 rounded-full border border-white/60 bg-white/10 px-7 py-2.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm hover:bg-white hover:text-[#1e3a8a]"
+                    className="ui-pill mt-1 rounded-full border border-white/60 bg-white/10 px-7 py-2 text-xs font-semibold tracking-wide text-white backdrop-blur-sm hover:bg-white hover:text-[#1e3a8a]"
                   >
                     Sign Up →
                   </button>
