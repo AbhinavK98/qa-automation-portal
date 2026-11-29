@@ -143,12 +143,13 @@ export function LoginPage() {
           onPointerLeave={stageTilt.onPointerLeave}
           className="tilt-3d-card relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] p-9 text-white lg:col-span-6 lg:flex"
         >
-          {/* Floating Mesh Orbs */}
+          {/* Floating Mesh Orbs & Slow Orbital Ring */}
           <div className="login-orb-1 motion-loop pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-blue-400/25 blur-3xl" />
           <div className="login-orb-2 motion-loop pointer-events-none absolute -right-14 bottom-10 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
+          <div className="orbit-ring-slow motion-loop pointer-events-none absolute top-1/2 left-1/2 -mt-48 -ml-48 h-96 w-96 rounded-full border border-dashed border-white/15" />
 
           {/* Top Brand Pill */}
-          <div className="relative z-10 flex items-center justify-between">
+          <div className="hero-reveal-1 relative z-10 flex items-center justify-between">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5 text-blue-200" />
               <span>Playwright Orchestrator</span>
@@ -196,10 +197,10 @@ export function LoginPage() {
 
           {/* Bottom Tagline */}
           <div className="relative z-10">
-            <h2 className="text-xl font-semibold leading-snug text-white">
+            <h2 className="hero-reveal-2 text-xl font-semibold leading-snug text-white">
               Zero-gravity test execution for modern QA teams.
             </h2>
-            <p className="mt-1.5 text-xs text-blue-100/80">
+            <p className="hero-reveal-3 mt-1.5 text-xs text-blue-100/80">
               Trigger Playwright suites, stream live GitHub Actions logs, and inspect sandboxed Allure reports.
             </p>
           </div>
@@ -207,7 +208,7 @@ export function LoginPage() {
 
         {/* Right Animated Form Panel */}
         <div className="flex flex-col justify-center bg-white p-6 sm:p-10 lg:col-span-6 lg:p-12">
-          <div className="mb-6 flex items-center gap-2.5">
+          <div className="hero-reveal-1 mb-6 flex items-center gap-2.5">
             <span
               className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm"
               style={{ backgroundColor: "var(--primary-blue)" }}
@@ -221,18 +222,18 @@ export function LoginPage() {
           </div>
 
           <h1
-            className="font-bold tracking-tight"
+            className="hero-reveal-2 font-bold tracking-tight"
             style={{ fontSize: "1.65rem", color: "var(--text-primary)" }}
           >
             {mode === "firebase" && fbAction === "signup" ? "Create account" : "Welcome back"}
           </h1>
-          <p className="mt-1.5 mb-7 text-sm" style={{ color: "var(--text-secondary)" }}>
+          <p className="hero-reveal-3 mt-1.5 mb-7 text-sm" style={{ color: "var(--text-secondary)" }}>
             Sign in to manage and run test automation workflows.
           </p>
 
           {mode === "local" || mode === "firebase" ? (
             <form
-              className="space-y-4"
+              className="hero-reveal-4 space-y-4"
               onSubmit={async (e) => {
                 if (mode === "local") {
                   await onLocal(e);

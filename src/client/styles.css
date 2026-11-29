@@ -874,6 +874,52 @@ input[type="checkbox"]:checked {
 }
 
 /* ==========================================================================
+   Dribbble Landing Page & Splash Choreography
+   ========================================================================== */
+
+@keyframes heroMaskReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0% 0);
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes orbitSpinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-reveal-1 {
+  animation: heroMaskReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.hero-reveal-2 {
+  animation: heroMaskReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.hero-reveal-3 {
+  animation: heroMaskReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 280ms both;
+}
+
+.hero-reveal-4 {
+  animation: heroMaskReveal 620ms cubic-bezier(0.22, 1, 0.36, 1) 380ms both;
+}
+
+.orbit-ring-slow {
+  animation: orbitSpinSlow 28s linear infinite;
+}
+
+/* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */
 

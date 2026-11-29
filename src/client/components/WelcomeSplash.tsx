@@ -3,6 +3,8 @@ import { useReducedMotion } from "../lib/settings";
 
 const BOOT_KEY = "hasBooted";
 const WELCOME_EVENT = "qa-portal:welcome";
+const RING_R = 54;
+const RING_C = 2 * Math.PI * RING_R;
 
 interface WelcomeSplashProps {
   ready: boolean;
@@ -16,6 +18,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
   const [phase, setPhase] = useState<"climbing" | "greeting" | "fading">(
     reducedMotion ? "fading" : "climbing",
   );
+  const [showHint, setShowHint] = useState(false);
   const doneRef = useRef(false);
   const readyRef = useRef(ready);
   readyRef.current = ready;
@@ -37,6 +40,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       return () => cancelAnimationFrame(id);
     }
 
+    const hintTimer = window.setTimeout(() => setShowHint(true), 1400);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Enter" || e.key === "Escape" || e.key === " ") {
         e.preventDefault();
@@ -59,7 +63,6 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       }
       const elapsed = now - start;
       const t = Math.min(1, elapsed / climbMs);
-      // Smooth sine ease-in-out so the counter glides instead of snapping
       const eased = 0.5 - Math.cos(Math.PI * t) / 2;
 
       if (!readyRef.current) {
@@ -84,6 +87,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(hintTimer);
       window.clearTimeout(greetingTimer);
       window.clearTimeout(fadeTimer);
       window.removeEventListener("keydown", onKeyDown);
@@ -93,6 +97,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
   const firstName = (userName || "Abhinav").split(/[\s@]+/)[0] || "Abhinav";
   const displayName = firstName.charAt(0).toUpperCase() + firstName.slice(1);
   const showCounter = phase === "climbing";
+  const dashOffset = RING_C * (1 - progress / 100);
 
   return (
     <div
@@ -103,53 +108,85 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       style={{
         backgroundColor: "var(--bg-canvas)",
         opacity: phase === "fading" ? 0 : 1,
-        transform: phase === "fading" ? "translate3d(0, -10px, 0) scale(1.015)" : "translate3d(0, 0, 0) scale(1)",
+        transform: phase === "fading" ? "translate3d(0, -14px, 0) scale(1.02)" : "translate3d(0, 0, 0) scale(1)",
         transition: "opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
       }}
-      className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center select-none"
+      className="fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-center overflow-hidden select-none"
     >
-      {/* Stage 1: Smooth Numeric Counter */}
+      {/* Subtle Ambient Orbs */}
+      <div className="login-orb-1 motion-loop pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-500/10 blur-3xl" />
+      <div className="login-orb-2 motion-loop pointer-events-none absolute -right-24 -bottom-24 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl" />
+
+      {/* Stage 1: Orbital Ring + Numeric Counter */}
       <div
-        className="tabular-nums absolute flex items-baseline"
+        className="absolute flex flex-col items-center"
         style={{
-          fontSize: "clamp(3.25rem, 12vw, 5.5rem)",
-          fontWeight: 200,
-          lineHeight: 1,
-          color: "var(--text-primary)",
           opacity: showCounter ? 1 : 0,
-          transform: showCounter ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -16px, 0) scale(0.95)",
-          transition: "opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
+          transform: showCounter ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -18px, 0) scale(0.94)",
+          transition: "opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1)",
           pointerEvents: "none",
         }}
       >
-        <span>{progress}</span>
-        <span
-          style={{
-            fontSize: "2.2rem",
-            marginLeft: "2px",
-            color: "var(--text-muted)",
-            fontWeight: 300,
-          }}
-        >
-          %
-        </span>
+        <div className="relative flex h-40 w-40 items-center justify-center">
+          <svg className="h-40 w-40 -rotate-90" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r={RING_R} fill="none" stroke="#e2e8f0" strokeWidth="2.5" />
+            <circle
+              cx="60"
+              cy="60"
+              r={RING_R}
+              fill="none"
+              stroke="#2563eb"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={RING_C}
+              strokeDashoffset={dashOffset}
+            />
+          </svg>
+          <div
+            className="tabular-nums absolute flex items-baseline"
+            style={{
+              fontSize: "clamp(2.5rem, 8vw, 3.5rem)",
+              fontWeight: 200,
+              lineHeight: 1,
+              color: "var(--text-primary)",
+            }}
+          >
+            <span>{progress}</span>
+            <span
+              style={{
+                fontSize: "1.25rem",
+                marginLeft: "2px",
+                color: "var(--text-muted)",
+                fontWeight: 300,
+              }}
+            >
+              %
+            </span>
+          </div>
+        </div>
+        <div className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-slate-400">
+          QA Automation Portal
+        </div>
       </div>
 
-      {/* Stage 2: Smooth Welcome Back Reveal */}
+      {/* Stage 2: Masked Editorial Welcome Back Reveal */}
       <div
-        className="text-center"
+        className="relative z-10 text-center"
         style={{
           opacity: phase === "greeting" ? 1 : 0,
-          transform: phase === "greeting" ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, 18px, 0) scale(0.97)",
+          transform: phase === "greeting" ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, 20px, 0) scale(0.97)",
           transition: "opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms",
           pointerEvents: "none",
         }}
       >
+        <div className="mx-auto mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563eb] text-xs font-bold text-white shadow-md">
+          QA
+        </div>
         <div
           style={{
             fontSize: "0.8rem",
             fontWeight: 600,
-            letterSpacing: "0.18em",
+            letterSpacing: "0.2em",
             color: "var(--text-muted)",
             textTransform: "uppercase",
           }}
@@ -158,14 +195,25 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
         </div>
         <div
           style={{
-            fontSize: "clamp(1.75rem, 6vw, 2.4rem)",
+            fontSize: "clamp(1.85rem, 6vw, 2.6rem)",
             fontWeight: 500,
             color: "var(--text-primary)",
-            marginTop: "8px",
+            marginTop: "6px",
           }}
         >
           {displayName}
         </div>
+      </div>
+
+      {/* Skip Hint */}
+      <div
+        style={{
+          opacity: showHint && phase !== "fading" ? 1 : 0,
+          transition: "opacity 400ms ease",
+        }}
+        className="absolute bottom-8 text-xs text-slate-400"
+      >
+        Press any key or click to skip
       </div>
     </div>
   );
