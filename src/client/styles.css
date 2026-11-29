@@ -1218,3 +1218,111 @@ tbody tr {
     padding: 1rem !important;
   }
 }
+
+/* ==========================================================================
+   QArea-Inspired Animated Access Request Form & Envelope Stage
+   ========================================================================== */
+
+@keyframes qareaFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes qareaOrbitDash {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes qareaSectionIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes qareaPlaneFly {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18px, 14px, 0) scale(0.8);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(6px, -6px, 0) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qarea-section-stagger {
+  opacity: 0;
+  animation: qareaSectionIn 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--stagger, 0) * 70ms);
+}
+
+.qarea-envelope-float {
+  animation: qareaFloat 4.6s ease-in-out infinite;
+}
+
+.qarea-ring-spin {
+  animation: qareaOrbitDash 22s linear infinite;
+}
+
+.qarea-plane-launch {
+  animation: qareaPlaneFly 640ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.qarea-input-wrap {
+  position: relative;
+}
+
+.qarea-input-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #2563eb, #4f46e5);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.qarea-input-wrap:focus-within .qarea-input-bar {
+  transform: scaleX(1);
+}
+
+.qarea-envelope-flap {
+  transform-origin: top center;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.qarea-envelope-letter {
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qarea-section-stagger,
+  .qarea-envelope-float,
+  .qarea-ring-spin,
+  .qarea-plane-launch {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
