@@ -49,7 +49,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
     let greetingTimer = 0;
     let fadeTimer = 0;
     const start = performance.now();
-    const climbMs = 1400;
+    const climbMs = 2200;
 
     const tick = (now: number) => {
       if (doneRef.current) return;
@@ -59,7 +59,8 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       }
       const elapsed = now - start;
       const t = Math.min(1, elapsed / climbMs);
-      const eased = 1 - Math.pow(1 - t, 3);
+      // Smooth sine ease-in-out so the counter glides instead of snapping
+      const eased = 0.5 - Math.cos(Math.PI * t) / 2;
 
       if (!readyRef.current) {
         setProgress(Math.min(98, Math.round(eased * 98)));
@@ -75,8 +76,8 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
         setPhase("greeting");
         greetingTimer = window.setTimeout(() => {
           setPhase("fading");
-          fadeTimer = window.setTimeout(finish, 340);
-        }, 900);
+          fadeTimer = window.setTimeout(finish, 620);
+        }, 1450);
       }
     };
 
@@ -102,12 +103,12 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       style={{
         backgroundColor: "var(--bg-canvas)",
         opacity: phase === "fading" ? 0 : 1,
-        transform: phase === "fading" ? "translate3d(0, -6px, 0) scale(1.01)" : "translate3d(0, 0, 0) scale(1)",
-        transition: "opacity 340ms cubic-bezier(0.16, 1, 0.3, 1), transform 340ms cubic-bezier(0.16, 1, 0.3, 1)",
+        transform: phase === "fading" ? "translate3d(0, -10px, 0) scale(1.015)" : "translate3d(0, 0, 0) scale(1)",
+        transition: "opacity 620ms cubic-bezier(0.22, 1, 0.36, 1), transform 620ms cubic-bezier(0.22, 1, 0.36, 1)",
       }}
       className="fixed inset-0 z-50 flex cursor-pointer items-center justify-center select-none"
     >
-      {/* Stage 1: Numeric Counter */}
+      {/* Stage 1: Smooth Numeric Counter */}
       <div
         className="tabular-nums absolute flex items-baseline"
         style={{
@@ -116,8 +117,8 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
           lineHeight: 1,
           color: "var(--text-primary)",
           opacity: showCounter ? 1 : 0,
-          transform: showCounter ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -10px, 0) scale(0.96)",
-          transition: "opacity 280ms cubic-bezier(0.16, 1, 0.3, 1), transform 280ms cubic-bezier(0.16, 1, 0.3, 1)",
+          transform: showCounter ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, -16px, 0) scale(0.95)",
+          transition: "opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1)",
           pointerEvents: "none",
         }}
       >
@@ -134,13 +135,13 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
         </span>
       </div>
 
-      {/* Stage 2: Welcome Back Reveal */}
+      {/* Stage 2: Smooth Welcome Back Reveal */}
       <div
         className="text-center"
         style={{
           opacity: phase === "greeting" ? 1 : 0,
-          transform: phase === "greeting" ? "translate3d(0, 0, 0)" : "translate3d(0, 12px, 0)",
-          transition: "opacity 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms, transform 420ms cubic-bezier(0.16, 1, 0.3, 1) 80ms",
+          transform: phase === "greeting" ? "translate3d(0, 0, 0) scale(1)" : "translate3d(0, 18px, 0) scale(0.97)",
+          transition: "opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms, transform 700ms cubic-bezier(0.22, 1, 0.36, 1) 140ms",
           pointerEvents: "none",
         }}
       >
@@ -148,7 +149,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
           style={{
             fontSize: "0.8rem",
             fontWeight: 600,
-            letterSpacing: "0.15em",
+            letterSpacing: "0.18em",
             color: "var(--text-muted)",
             textTransform: "uppercase",
           }}
@@ -160,7 +161,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
             fontSize: "clamp(1.75rem, 6vw, 2.4rem)",
             fontWeight: 500,
             color: "var(--text-primary)",
-            marginTop: "6px",
+            marginTop: "8px",
           }}
         >
           {displayName}

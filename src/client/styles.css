@@ -417,12 +417,12 @@ body {
 }
 
 .motion-route-enter {
-  animation: motionFadeRise 320ms var(--ease-out) both;
+  animation: motionFadeRise 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .motion-card-enter {
-  animation: motionCardEnter 380ms var(--ease-out) both;
-  animation-delay: calc(var(--card-index, 0) * 45ms);
+  animation: motionCardEnter 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--card-index, 0) * 65ms);
 }
 
 .motion-route-bar {
