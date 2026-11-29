@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { catalogSchema, runsListSchema, summarySchema } from "../../shared/schemas";
 import { api } from "../lib/api";
+import { useTilt3d } from "../lib/motion3d";
 import { useNotify } from "../lib/notify";
 import { useSession } from "../lib/session";
 import { useReducedMotion } from "../lib/settings";
@@ -77,7 +78,7 @@ export function SummaryPage() {
       </div>
 
       {/* Top Metric Row (5 KPI Cards) */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="stage-3d-wrap grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <KpiCard index={0} label="PASS RATE" target={passPct} suffix="%">
           <PassRing pct={passPct} />
         </KpiCard>
@@ -105,9 +106,9 @@ export function SummaryPage() {
       </div>
 
       {/* 2x2 Analytics Grid */}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="stage-3d-wrap grid gap-5 lg:grid-cols-2">
         {/* Failure Reason Distribution */}
-        <div style={{ "--card-index": 5 } as CSSProperties} className="enterprise-card motion-card-enter motion-card-float p-6">
+        <div style={{ "--card-index": 5 } as CSSProperties} className="enterprise-card specular-card motion-card-enter motion-card-float p-6">
           <h2 className="text-sm font-semibold text-slate-900">Failure Reason Distribution</h2>
           <div className="mt-5 flex items-center justify-center gap-8">
             <DonutChart
@@ -217,6 +218,7 @@ function KpiCard({
 }) {
   const reducedMotion = useReducedMotion();
   const [display, setDisplay] = useState(reducedMotion ? target : 0);
+  const tilt = useTilt3d<HTMLDivElement>(5);
 
   useEffect(() => {
     if (reducedMotion) {
@@ -242,8 +244,11 @@ function KpiCard({
 
   return (
     <div
+      ref={tilt.ref}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
       style={{ "--card-index": index } as CSSProperties}
-      className="enterprise-card motion-card-enter motion-card-float flex flex-col justify-between p-4"
+      className="enterprise-card specular-card tilt-3d-card motion-card-enter flex flex-col justify-between p-4"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -270,10 +275,14 @@ function KpiTextCard({
   value: string;
   children?: React.ReactNode;
 }) {
+  const tilt = useTilt3d<HTMLDivElement>(5);
   return (
     <div
+      ref={tilt.ref}
+      onPointerMove={tilt.onPointerMove}
+      onPointerLeave={tilt.onPointerLeave}
       style={{ "--card-index": index } as CSSProperties}
-      className="enterprise-card motion-card-enter motion-card-float flex flex-col justify-between p-4"
+      className="enterprise-card specular-card tilt-3d-card motion-card-enter flex flex-col justify-between p-4"
     >
       <div>
         <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">{label}</div>

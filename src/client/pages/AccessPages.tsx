@@ -5,6 +5,7 @@ import { z } from "zod";
 import { accessRequestSchema } from "../../shared/schemas";
 import { api } from "../lib/api";
 import { cn } from "../lib/cn";
+import { useMagnetic } from "../lib/motion3d";
 import { ErrorBar, useNotify } from "../lib/notify";
 
 const publicProjectsSchema = z.object({
@@ -41,6 +42,7 @@ export function AccessRequestPage() {
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const sendMag = useMagnetic<HTMLButtonElement>(4);
 
   useEffect(() => {
     void api("/api/public/projects", publicProjectsSchema, { onInvalid: push }).then((res) => {
@@ -82,12 +84,12 @@ export function AccessRequestPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-6" style={{ backgroundColor: "var(--bg-canvas)" }}>
+    <div className="hero-ambient-stage stage-3d-wrap flex min-h-screen flex-col items-center justify-center p-6" style={{ backgroundColor: "var(--bg-canvas)" }}>
       <ErrorBar />
 
       <div
         style={{ "--card-index": 0 } as CSSProperties}
-        className="enterprise-card motion-card-enter mb-6 flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-600"
+        className="enterprise-card specular-card motion-card-enter relative z-10 mb-6 flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-600"
       >
         <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#2563eb] text-[10px] font-bold text-white">
           QA
@@ -313,9 +315,12 @@ export function AccessRequestPage() {
               Cancel
             </button>
             <button
+              ref={sendMag.ref}
+              onPointerMove={sendMag.onPointerMove}
+              onPointerLeave={sendMag.onPointerLeave}
               type="submit"
               disabled={submitting}
-              className="motion-btn-primary rounded-full bg-[#2563eb] px-6 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
+              className="magnetic-btn motion-btn-primary rounded-full bg-[#2563eb] px-6 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-50"
             >
               {submitting ? "Sending…" : "Send request →"}
             </button>

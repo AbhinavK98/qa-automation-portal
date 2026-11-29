@@ -5,6 +5,7 @@ import { authConfigSchema, sessionSchema } from "../../shared/schemas";
 import { api } from "../lib/api";
 import { createPkce, setToken } from "../lib/auth";
 import { triggerWelcomeSplash } from "../components/WelcomeSplash";
+import { useMagnetic, useTilt3d } from "../lib/motion3d";
 import { ErrorBar, useNotify } from "../lib/notify";
 import { useSession } from "../lib/session";
 
@@ -22,6 +23,8 @@ export function LoginPage() {
   const [authUrl, setAuthUrl] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [redirectUri, setRedirectUri] = useState<string | undefined>();
+  const cardTilt = useTilt3d<HTMLDivElement>(3);
+  const ctaMag = useMagnetic<HTMLButtonElement>(4);
 
   useEffect(() => {
     void api("/api/auth/config", authConfigSchema, { onInvalid: push }).then((cfg) => {
@@ -117,7 +120,7 @@ export function LoginPage() {
 
   return (
     <div
-      className="flex min-h-screen flex-col items-center justify-center p-6"
+      className="hero-ambient-stage stage-3d-wrap flex min-h-screen flex-col items-center justify-center p-6"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       <ErrorBar />
@@ -125,7 +128,7 @@ export function LoginPage() {
       {/* Enterprise company badge */}
       <div
         style={{ "--card-index": 0 } as CSSProperties}
-        className="enterprise-card motion-card-enter mb-6 flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-600"
+        className="enterprise-card specular-card motion-card-enter relative z-10 mb-6 flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-600"
       >
         <span
           className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white"
@@ -138,7 +141,10 @@ export function LoginPage() {
 
       {/* Centered Enterprise Login Card */}
       <div
-        className="enterprise-card-elevated motion-card-enter w-full p-6 text-center sm:p-10 md:px-10 md:py-12"
+        ref={cardTilt.ref}
+        onPointerMove={cardTilt.onPointerMove}
+        onPointerLeave={cardTilt.onPointerLeave}
+        className="enterprise-card-elevated specular-card tilt-3d-card motion-card-enter relative z-10 w-full p-6 text-center sm:p-10 md:px-10 md:py-12"
         style={{ maxWidth: "460px", "--card-index": 1 } as CSSProperties}
       >
         <h1
@@ -200,8 +206,11 @@ export function LoginPage() {
               />
             </label>
             <button
+              ref={ctaMag.ref}
+              onPointerMove={ctaMag.onPointerMove}
+              onPointerLeave={ctaMag.onPointerLeave}
               type="submit"
-              className="motion-btn-primary mt-2 w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-medium text-white hover:bg-[#1d4ed8]"
+              className="magnetic-btn motion-btn-primary mt-2 w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-medium text-white hover:bg-[#1d4ed8]"
             >
               {mode === "firebase" && fbAction === "signup"
                 ? "Create Firebase account →"

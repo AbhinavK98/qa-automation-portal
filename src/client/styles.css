@@ -653,6 +653,81 @@ button:active:not(:disabled),
 }
 
 /* ==========================================================================
+   3D Spatial Depth, Specular Borders & Cursor Spotlight
+   ========================================================================== */
+
+.stage-3d-wrap {
+  perspective: 1100px;
+  overflow-x: clip;
+}
+
+.specular-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 3px 0 rgba(15, 23, 42, 0.04),
+    0 8px 20px -8px rgba(15, 23, 42, 0.06);
+}
+
+.tilt-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--tz, 0px));
+  transition: transform 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  will-change: transform;
+}
+
+.tilt-3d-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--spot-opacity, 0);
+  transition: opacity 220ms var(--ease-out);
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(37, 99, 235, 0.1),
+    transparent 70%
+  );
+}
+
+.hero-ambient-stage {
+  position: relative;
+  overflow-x: clip;
+}
+
+.hero-ambient-stage::before {
+  content: "";
+  position: absolute;
+  inset: -15% -10% auto -10%;
+  height: 460px;
+  pointer-events: none;
+  background:
+    radial-gradient(520px 260px at 30% 30%, rgba(37, 99, 235, 0.09), transparent 70%),
+    radial-gradient(460px 240px at 72% 45%, rgba(56, 189, 248, 0.08), transparent 70%);
+}
+
+.magnetic-btn {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition:
+    transform 180ms var(--ease-out),
+    background-color 140ms var(--ease-standard),
+    opacity 140ms var(--ease-standard);
+}
+
+@media (hover: none) {
+  .tilt-3d-card {
+    transform: none !important;
+  }
+  .tilt-3d-card::before {
+    display: none;
+  }
+  .magnetic-btn {
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */
 

@@ -9,6 +9,7 @@ import {
 import { DispatchLoader } from "../components/DispatchLoader";
 import { api } from "../lib/api";
 import { cn } from "../lib/cn";
+import { useMagnetic } from "../lib/motion3d";
 import { useNotify } from "../lib/notify";
 
 type Category = "smoke" | "regression" | "workstream";
@@ -32,6 +33,7 @@ export function RunConfigPage() {
   const [testDataJson, setTestDataJson] = useState("{}");
   const [dispatching, setDispatching] = useState(false);
   const [message, setMessage] = useState("");
+  const startMag = useMagnetic<HTMLButtonElement>(3);
 
   useEffect(() => {
     void api("/api/catalog", catalogSchema, { onInvalid: push }).then((c) => {
@@ -133,9 +135,9 @@ export function RunConfigPage() {
       </div>
 
       {/* Three-Column Selection Grid */}
-      <div className="mt-6 grid gap-5 lg:grid-cols-3">
+      <div className="stage-3d-wrap mt-6 grid gap-5 lg:grid-cols-3">
         {/* Column 1: Project */}
-        <div style={{ "--card-index": 0 } as CSSProperties} className="enterprise-card motion-card-enter p-4">
+        <div style={{ "--card-index": 0 } as CSSProperties} className="enterprise-card specular-card motion-card-enter p-4">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             Project
           </div>
@@ -347,10 +349,13 @@ export function RunConfigPage() {
             Cancel
           </button>
           <button
+            ref={startMag.ref}
+            onPointerMove={startMag.onPointerMove}
+            onPointerLeave={startMag.onPointerLeave}
             type="button"
             disabled={!selected.length || !environmentId || dispatching}
             onClick={() => void trigger()}
-            className="motion-btn-primary min-h-[40px] rounded-lg bg-[#2563eb] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40"
+            className="magnetic-btn motion-btn-primary min-h-[40px] rounded-lg bg-[#2563eb] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40"
           >
             Start Run
           </button>
