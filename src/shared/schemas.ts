@@ -14,6 +14,8 @@ export const authConfigSchema = z.object({
   clientId: z.string().optional(),
   authorizationUrl: z.string().optional(),
   redirectUri: z.string().optional(),
+  firebaseApiKey: z.string().optional(),
+  firebaseAuthDomain: z.string().optional(),
 });
 
 export const firebaseAuthSchema = z.union([

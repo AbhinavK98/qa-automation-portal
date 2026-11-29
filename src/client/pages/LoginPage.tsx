@@ -16,6 +16,9 @@ export function LoginPage() {
   const [password, setPassword] = useState("admin");
   const [mode, setMode] = useState<"local" | "firebase" | "oidc">("local");
   const [fbAction, setFbAction] = useState<"signin" | "signup">("signin");
+  const [fbApiKey, setFbApiKey] = useState<string | undefined>();
+  const [fbAuthDomain, setFbAuthDomain] = useState<string | undefined>();
+  const [googleBusy, setGoogleBusy] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [redirectUri, setRedirectUri] = useState<string | undefined>();
@@ -26,6 +29,8 @@ export function LoginPage() {
       setAuthUrl(cfg.authorizationUrl);
       setClientId(cfg.clientId);
       setRedirectUri(cfg.redirectUri);
+      setFbApiKey(cfg.firebaseApiKey);
+      setFbAuthDomain(cfg.firebaseAuthDomain);
     });
   }, [push]);
 
@@ -64,6 +69,50 @@ export function LoginPage() {
     url.searchParams.set("code_challenge", challenge);
     url.searchParams.set("code_challenge_method", "S256");
     window.location.href = url.toString();
+  }
+
+  async function onGoogleSignIn() {
+    if (!fbApiKey || !fbAuthDomain) {
+      push("Firebase Google Sign-In is not configured");
+      return;
+    }
+    setGoogleBusy(true);
+    try {
+      const appUrl = "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+      const authUrlCdn = "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+      const appMod = (await import(/* @vite-ignore */ appUrl)) as {
+        getApps: () => unknown[];
+        initializeApp: (cfg: { apiKey: string; authDomain: string }) => unknown;
+      };
+      const authMod = (await import(/* @vite-ignore */ authUrlCdn)) as {
+        getAuth: (app: unknown) => unknown;
+        GoogleAuthProvider: new () => unknown;
+        signInWithPopup: (
+          auth: unknown,
+          provider: unknown,
+        ) => Promise<{ user: { getIdToken: () => Promise<string> } }>;
+      };
+      const app =
+        appMod.getApps()[0] ??
+        appMod.initializeApp({ apiKey: fbApiKey, authDomain: fbAuthDomain });
+      const auth = authMod.getAuth(app);
+      const provider = new authMod.GoogleAuthProvider();
+      const cred = await authMod.signInWithPopup(auth, provider);
+      const idToken = await cred.user.getIdToken();
+      const res = await api("/api/auth/firebase", sessionSchema, {
+        method: "POST",
+        body: JSON.stringify({ idToken }),
+        onInvalid: push,
+      });
+      setToken(res.token);
+      await refresh();
+      triggerWelcomeSplash();
+      navigate("/summary");
+    } catch (err) {
+      push(err instanceof Error ? err.message : "Google sign-in failed");
+    } finally {
+      setGoogleBusy(false);
+    }
   }
 
   return (
@@ -159,16 +208,36 @@ export function LoginPage() {
                 : "Sign in →"}
             </button>
             {mode === "firebase" ? (
-              <div className="pt-1 text-center">
-                <button
-                  type="button"
-                  onClick={() => setFbAction((a) => (a === "signin" ? "signup" : "signin"))}
-                  className="text-xs text-[#2563eb] hover:underline"
-                >
-                  {fbAction === "signin"
-                    ? "New here? Create a Firebase account"
-                    : "Already have an account? Sign in"}
-                </button>
+              <div className="space-y-3 pt-1">
+                {fbApiKey && fbAuthDomain && (
+                  <>
+                    <div className="relative flex items-center py-1">
+                      <div className="flex-grow border-t border-slate-200" />
+                      <span className="mx-3 text-[11px] uppercase tracking-wider text-slate-400">or</span>
+                      <div className="flex-grow border-t border-slate-200" />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={googleBusy}
+                      onClick={() => void onGoogleSignIn()}
+                      className="motion-btn flex w-full items-center justify-center gap-2 rounded-[10px] border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      <span className="font-bold text-[#2563eb]">G</span>
+                      {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+                    </button>
+                  </>
+                )}
+                <div className="text-center">
+                  <button
+                    type="button"
+                    onClick={() => setFbAction((a) => (a === "signin" ? "signup" : "signin"))}
+                    className="text-xs text-[#2563eb] hover:underline"
+                  >
+                    {fbAction === "signin"
+                      ? "New here? Create a Firebase account"
+                      : "Already have an account? Sign in"}
+                  </button>
+                </div>
               </div>
             ) : (
               <p className="pt-1 text-center text-xs text-slate-400">

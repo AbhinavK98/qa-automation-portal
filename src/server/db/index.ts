@@ -16,6 +16,8 @@ export function tables() {
     catalog: cfg.CATALOG_TABLE,
     users: cfg.USERS_TABLE,
     feedback: cfg.FEEDBACK_TABLE,
+    runConfigs: cfg.RUN_CONFIGS_TABLE,
+    userdata: cfg.USERDATA_TABLE,
   };
 }
 

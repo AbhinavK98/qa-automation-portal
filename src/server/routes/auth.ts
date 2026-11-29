@@ -24,6 +24,11 @@ export function registerAuthRoutes(router: Router): void {
       clientId: cfg.OIDC_CLIENT_ID || undefined,
       authorizationUrl: oidcAuthorizeUrl(),
       redirectUri: cfg.OIDC_REDIRECT_URI || undefined,
+      firebaseApiKey: cfg.AUTH_MODE === "firebase" ? cfg.FIREBASE_API_KEY || undefined : undefined,
+      firebaseAuthDomain:
+        cfg.AUTH_MODE === "firebase" && cfg.FIREBASE_PROJECT_ID
+          ? `${cfg.FIREBASE_PROJECT_ID}.firebaseapp.com`
+          : undefined,
     });
   }, { auth: false });
 

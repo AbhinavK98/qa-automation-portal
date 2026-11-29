@@ -10,6 +10,7 @@ import {
   putActivity,
   putUser,
 } from "../db/users.js";
+import { getStore, tables } from "../db/index.js";
 import { getProjectRecord } from "../db/catalog.js";
 import { HttpError } from "../http/errors.js";
 
@@ -49,6 +50,15 @@ export async function resolveSubject(input: {
     await putUser(user);
     await indexUserDirectory(user);
     await assignProject(user.sub, "commerce");
+    await getStore().put(tables().userdata, {
+      PK: `USERDATA#${user.sub}`,
+      SK: "PROFILE",
+      sub: user.sub,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      createdAt: new Date().toISOString(),
+    });
   }
   if (!user.active) throw new HttpError(403, "User is deactivated");
   const assignments = await listAssignments(user.sub);

@@ -14,6 +14,7 @@ import {
   listMyFeedback,
   putAppReview,
 } from "../db/feedback.js";
+import { getStore, tables } from "../db/index.js";
 import { getRunActor, putActivity, putDispatchActor } from "../db/users.js";
 import {
   cancelRun,
@@ -278,6 +279,19 @@ export function registerRunRoutes(router: Router): void {
       createdAt: Date.now(),
     });
     await putDispatchActor(dispatchId, ctx.user!.sub, parsed.data);
+    await getStore().put(tables().runConfigs, {
+      PK: `RUN_CONFIG#${project.id}`,
+      SK: dispatchId,
+      id: dispatchId,
+      projectId: project.id,
+      testCaseIds: parsed.data.testCaseIds,
+      environmentId: parsed.data.environmentId,
+      label,
+      createdBy: ctx.user!.sub,
+      createdAt: new Date().toISOString(),
+      GSI1PK: "RUN_CONFIGS",
+      GSI1SK: project.id,
+    });
     await dispatchWorkflow(project, {
       ref: parsed.data.branch ?? project.defaultBranch,
       inputs: {

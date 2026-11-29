@@ -25,6 +25,8 @@ const schema = z.object({
   CATALOG_TABLE: z.string().default("catalog"),
   USERS_TABLE: z.string().default("users_operational"),
   FEEDBACK_TABLE: z.string().default("feedback"),
+  RUN_CONFIGS_TABLE: z.string().default("run_configs"),
+  USERDATA_TABLE: z.string().default("userdata"),
   S3_BUCKET: z.string().default("qa-portal"),
   GITHUB_APP_ID: z.string().optional().default(""),
   GITHUB_APP_PRIVATE_KEY: z.string().optional().default(""),
