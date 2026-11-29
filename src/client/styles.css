@@ -728,6 +728,84 @@ button:active:not(:disabled),
 }
 
 /* ==========================================================================
+   Dribbble-Inspired Animated Login Showcase
+   ========================================================================== */
+
+@keyframes loginOrbDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(18px, -22px, 0) scale(1.06);
+  }
+  66% {
+    transform: translate3d(-14px, 16px, 0) scale(0.96);
+  }
+}
+
+@keyframes loginFloatCard {
+  0%, 100% {
+    transform: translate3d(0, 0, 24px);
+  }
+  50% {
+    transform: translate3d(0, -8px, 24px);
+  }
+}
+
+@keyframes loginFloatCardSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 12px);
+  }
+  50% {
+    transform: translate3d(0, 7px, 12px);
+  }
+}
+
+@keyframes loginSheen {
+  from {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+.login-orb-1 {
+  animation: loginOrbDrift 13s var(--ease-float) infinite;
+}
+
+.login-orb-2 {
+  animation: loginOrbDrift 17s var(--ease-float) infinite reverse;
+}
+
+.login-float-card {
+  animation: loginFloatCard 6s var(--ease-float) infinite;
+}
+
+.login-float-card-slow {
+  animation: loginFloatCardSlow 8s var(--ease-float) infinite;
+}
+
+.login-cta-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+
+.login-cta-sheen:hover::after {
+  animation: loginSheen 750ms var(--ease-out);
+}
+
+/* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */
 

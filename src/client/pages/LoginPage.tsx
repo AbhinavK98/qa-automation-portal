@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
+import { CheckCircle2, Eye, EyeOff, Lock, Mail, Play, ShieldCheck, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { authConfigSchema, sessionSchema } from "../../shared/schemas";
+import { triggerWelcomeSplash } from "../components/WelcomeSplash";
 import { api } from "../lib/api";
 import { createPkce, setToken } from "../lib/auth";
-import { triggerWelcomeSplash } from "../components/WelcomeSplash";
 import { useMagnetic, useTilt3d } from "../lib/motion3d";
 import { ErrorBar, useNotify } from "../lib/notify";
 import { useSession } from "../lib/session";
@@ -15,15 +16,18 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("admin@local.dev");
   const [password, setPassword] = useState("admin");
+  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState<"local" | "firebase" | "oidc">("local");
   const [fbAction, setFbAction] = useState<"signin" | "signup">("signin");
   const [fbApiKey, setFbApiKey] = useState<string | undefined>();
   const [fbAuthDomain, setFbAuthDomain] = useState<string | undefined>();
   const [googleBusy, setGoogleBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [authUrl, setAuthUrl] = useState<string | undefined>();
   const [clientId, setClientId] = useState<string | undefined>();
   const [redirectUri, setRedirectUri] = useState<string | undefined>();
-  const cardTilt = useTilt3d<HTMLDivElement>(3);
+
+  const stageTilt = useTilt3d<HTMLDivElement>(5);
   const ctaMag = useMagnetic<HTMLButtonElement>(4);
 
   useEffect(() => {
@@ -43,6 +47,7 @@ export function LoginPage() {
 
   async function onLocal(e: React.FormEvent) {
     e.preventDefault();
+    setSubmitting(true);
     try {
       const res = await api("/api/auth/login", sessionSchema, {
         method: "POST",
@@ -55,6 +60,8 @@ export function LoginPage() {
       navigate("/summary");
     } catch (err) {
       push(err instanceof Error ? err.message : "Login failed");
+    } finally {
+      setSubmitting(false);
     }
   }
 
@@ -120,174 +127,250 @@ export function LoginPage() {
 
   return (
     <div
-      className="hero-ambient-stage stage-3d-wrap flex min-h-screen flex-col items-center justify-center p-6"
+      className="hero-ambient-stage stage-3d-wrap flex min-h-screen items-center justify-center p-4 sm:p-6 lg:p-10"
       style={{ backgroundColor: "var(--bg-canvas)" }}
     >
       <ErrorBar />
 
-      {/* Enterprise company badge */}
       <div
         style={{ "--card-index": 0 } as CSSProperties}
-        className="enterprise-card specular-card motion-card-enter relative z-10 mb-6 flex items-center gap-2.5 px-4 py-2 text-xs font-medium text-slate-600"
+        className="enterprise-card-elevated specular-card motion-card-enter relative z-10 grid w-full max-w-[980px] overflow-hidden rounded-[18px] lg:grid-cols-12"
       >
-        <span
-          className="inline-flex h-5 w-5 items-center justify-center rounded text-[10px] font-bold text-white"
-          style={{ backgroundColor: "var(--primary-blue)" }}
+        {/* Left Interactive 3D Animated Showcase (Desktop) */}
+        <div
+          ref={stageTilt.ref}
+          onPointerMove={stageTilt.onPointerMove}
+          onPointerLeave={stageTilt.onPointerLeave}
+          className="tilt-3d-card relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0f172a] via-[#1e3a8a] to-[#2563eb] p-9 text-white lg:col-span-6 lg:flex"
         >
-          QA
-        </span>
-        <span>Self-Hosted Enterprise</span>
-      </div>
+          {/* Floating Mesh Orbs */}
+          <div className="login-orb-1 motion-loop pointer-events-none absolute -top-16 -left-16 h-64 w-64 rounded-full bg-blue-400/25 blur-3xl" />
+          <div className="login-orb-2 motion-loop pointer-events-none absolute -right-14 bottom-10 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
 
-      {/* Centered Enterprise Login Card */}
-      <div
-        ref={cardTilt.ref}
-        onPointerMove={cardTilt.onPointerMove}
-        onPointerLeave={cardTilt.onPointerLeave}
-        className="enterprise-card-elevated specular-card tilt-3d-card motion-card-enter relative z-10 w-full p-6 text-center sm:p-10 md:px-10 md:py-12"
-        style={{ maxWidth: "460px", "--card-index": 1 } as CSSProperties}
-      >
-        <h1
-          className="font-bold tracking-tight"
-          style={{ fontSize: "1.6rem", color: "var(--text-primary)" }}
-        >
-          QA Automation Portal
-        </h1>
-        <p
-          className="mt-2"
-          style={{
-            color: "var(--text-secondary)",
-            fontSize: "0.95rem",
-            marginBottom: "32px",
-          }}
-        >
-          Sign in to manage and run test automation workflows.
-        </p>
+          {/* Top Brand Pill */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-blue-200" />
+              <span>Playwright Orchestrator</span>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-200">
+              <span className="motion-badge-live motion-loop h-2 w-2 rounded-full bg-emerald-400" />
+              Live Runner Ready
+            </span>
+          </div>
 
-        {mode === "local" || mode === "firebase" ? (
-          <form
-            className="space-y-3 text-left"
-            onSubmit={async (e) => {
-              if (mode === "local") {
-                await onLocal(e);
-                return;
-              }
-              e.preventDefault();
-              try {
-                const res = await api("/api/auth/firebase", sessionSchema, {
-                  method: "POST",
-                  body: JSON.stringify({ email, password, mode: fbAction }),
-                  onInvalid: push,
-                });
-                setToken(res.token);
-                await refresh();
-                triggerWelcomeSplash();
-                navigate("/summary");
-              } catch (err) {
-                push(err instanceof Error ? err.message : "Firebase login failed");
-              }
-            }}
+          {/* Floating Layered 3D Cards */}
+          <div className="relative z-10 my-8 space-y-4">
+            <div className="login-float-card motion-loop rounded-2xl border border-white/15 bg-white/10 p-4 shadow-2xl backdrop-blur-md">
+              <div className="flex items-center justify-between text-xs">
+                <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+                  <Play className="h-3.5 w-3.5 fill-emerald-400 text-emerald-400" />
+                  Commerce Smoke Suite
+                </span>
+                <span className="rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-200">
+                  PASSED · 42s
+                </span>
+              </div>
+              <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                <div className="motion-skeleton motion-loop h-full w-full rounded-full bg-gradient-to-r from-emerald-400 to-cyan-300" />
+              </div>
+              <div className="mt-2.5 flex items-center justify-between text-[11px] text-blue-100/80">
+                <span>Chromium · Staging</span>
+                <span className="tabular-nums font-mono">12 / 12 specs</span>
+              </div>
+            </div>
+
+            <div className="login-float-card-slow motion-loop ml-8 flex items-center justify-between rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs backdrop-blur-md">
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <div>
+                  <div className="font-semibold text-white">Allure Range Streaming</div>
+                  <div className="text-[11px] text-blue-100/75">Zero-extraction instant reports</div>
+                </div>
+              </div>
+              <span className="rounded-md bg-white/15 px-2 py-0.5 font-mono text-[10px] text-blue-100">
+                206 OK
+              </span>
+            </div>
+          </div>
+
+          {/* Bottom Tagline */}
+          <div className="relative z-10">
+            <h2 className="text-xl font-semibold leading-snug text-white">
+              Zero-gravity test execution for modern QA teams.
+            </h2>
+            <p className="mt-1.5 text-xs text-blue-100/80">
+              Trigger Playwright suites, stream live GitHub Actions logs, and inspect sandboxed Allure reports.
+            </p>
+          </div>
+        </div>
+
+        {/* Right Animated Form Panel */}
+        <div className="flex flex-col justify-center bg-white p-6 sm:p-10 lg:col-span-6 lg:p-12">
+          <div className="mb-6 flex items-center gap-2.5">
+            <span
+              className="inline-flex h-8 w-8 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm"
+              style={{ backgroundColor: "var(--primary-blue)" }}
+            >
+              QA
+            </span>
+            <div>
+              <div className="text-sm font-semibold text-slate-900">QA Automation Portal</div>
+              <div className="text-[11px] text-slate-400">Self-Hosted Enterprise</div>
+            </div>
+          </div>
+
+          <h1
+            className="font-bold tracking-tight"
+            style={{ fontSize: "1.65rem", color: "var(--text-primary)" }}
           >
-            <label className="block text-xs font-medium text-slate-600">
-              Email
-              <input
-                className="mt-1 w-full rounded-[10px] border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-            </label>
-            <label className="block text-xs font-medium text-slate-600">
-              Password
-              <input
-                type="password"
-                className="mt-1 w-full rounded-[10px] border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-blue-500"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </label>
+            {mode === "firebase" && fbAction === "signup" ? "Create account" : "Welcome back"}
+          </h1>
+          <p className="mt-1.5 mb-7 text-sm" style={{ color: "var(--text-secondary)" }}>
+            Sign in to manage and run test automation workflows.
+          </p>
+
+          {mode === "local" || mode === "firebase" ? (
+            <form
+              className="space-y-4"
+              onSubmit={async (e) => {
+                if (mode === "local") {
+                  await onLocal(e);
+                  return;
+                }
+                e.preventDefault();
+                setSubmitting(true);
+                try {
+                  const res = await api("/api/auth/firebase", sessionSchema, {
+                    method: "POST",
+                    body: JSON.stringify({ email, password, mode: fbAction }),
+                    onInvalid: push,
+                  });
+                  setToken(res.token);
+                  await refresh();
+                  triggerWelcomeSplash();
+                  navigate("/summary");
+                } catch (err) {
+                  push(err instanceof Error ? err.message : "Firebase login failed");
+                } finally {
+                  setSubmitting(false);
+                }
+              }}
+            >
+              <label className="block text-xs font-medium text-slate-600">
+                Email address
+                <div className="relative mt-1.5">
+                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    required
+                    type="email"
+                    className="w-full rounded-[10px] border border-slate-200 bg-slate-50/60 py-2.5 pr-3.5 pl-10 text-base text-slate-900 focus:bg-white sm:text-sm"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@company.com"
+                  />
+                </div>
+              </label>
+
+              <label className="block text-xs font-medium text-slate-600">
+                Password
+                <div className="relative mt-1.5">
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <input
+                    required
+                    type={showPassword ? "text" : "password"}
+                    className="w-full rounded-[10px] border border-slate-200 bg-slate-50/60 py-2.5 pr-10 pl-10 text-base text-slate-900 focus:bg-white sm:text-sm"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </label>
+
+              <button
+                ref={ctaMag.ref}
+                onPointerMove={ctaMag.onPointerMove}
+                onPointerLeave={ctaMag.onPointerLeave}
+                type="submit"
+                disabled={submitting}
+                className="magnetic-btn login-cta-sheen motion-btn-primary mt-2 w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1d4ed8] disabled:opacity-50"
+              >
+                {submitting
+                  ? "Signing in…"
+                  : mode === "firebase" && fbAction === "signup"
+                    ? "Create Firebase account →"
+                    : "Sign in →"}
+              </button>
+
+              {mode === "firebase" ? (
+                <div className="space-y-3 pt-1">
+                  {fbApiKey && fbAuthDomain && (
+                    <>
+                      <div className="relative flex items-center py-1">
+                        <div className="flex-grow border-t border-slate-200" />
+                        <span className="mx-3 text-[11px] uppercase tracking-wider text-slate-400">or</span>
+                        <div className="flex-grow border-t border-slate-200" />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={googleBusy}
+                        onClick={() => void onGoogleSignIn()}
+                        className="motion-btn flex w-full items-center justify-center gap-2 rounded-[10px] border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                      >
+                        <span className="font-bold text-[#2563eb]">G</span>
+                        {googleBusy ? "Connecting to Google…" : "Continue with Google"}
+                      </button>
+                    </>
+                  )}
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={() => setFbAction((a) => (a === "signin" ? "signup" : "signin"))}
+                      className="text-xs font-medium text-[#2563eb] hover:underline"
+                    >
+                      {fbAction === "signin"
+                        ? "New here? Create a Firebase account"
+                        : "Already have an account? Sign in"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="pt-1 text-center text-xs text-slate-400">
+                  Local dev: admin@local.dev / admin · qa@local.dev / qa
+                </p>
+              )}
+            </form>
+          ) : (
             <button
               ref={ctaMag.ref}
               onPointerMove={ctaMag.onPointerMove}
               onPointerLeave={ctaMag.onPointerLeave}
-              type="submit"
-              className="magnetic-btn motion-btn-primary mt-2 w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-medium text-white hover:bg-[#1d4ed8]"
+              type="button"
+              onClick={() => void onOidc()}
+              className="magnetic-btn login-cta-sheen motion-btn-primary w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
             >
-              {mode === "firebase" && fbAction === "signup"
-                ? "Create Firebase account →"
-                : "Sign in →"}
+              Sign in with SSO →
             </button>
-            {mode === "firebase" ? (
-              <div className="space-y-3 pt-1">
-                {fbApiKey && fbAuthDomain && (
-                  <>
-                    <div className="relative flex items-center py-1">
-                      <div className="flex-grow border-t border-slate-200" />
-                      <span className="mx-3 text-[11px] uppercase tracking-wider text-slate-400">or</span>
-                      <div className="flex-grow border-t border-slate-200" />
-                    </div>
-                    <button
-                      type="button"
-                      disabled={googleBusy}
-                      onClick={() => void onGoogleSignIn()}
-                      className="motion-btn flex w-full items-center justify-center gap-2 rounded-[10px] border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
-                    >
-                      <span className="font-bold text-[#2563eb]">G</span>
-                      {googleBusy ? "Connecting to Google…" : "Continue with Google"}
-                    </button>
-                  </>
-                )}
-                <div className="text-center">
-                  <button
-                    type="button"
-                    onClick={() => setFbAction((a) => (a === "signin" ? "signup" : "signin"))}
-                    className="text-xs text-[#2563eb] hover:underline"
-                  >
-                    {fbAction === "signin"
-                      ? "New here? Create a Firebase account"
-                      : "Already have an account? Sign in"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <p className="pt-1 text-center text-xs text-slate-400">
-                Local dev: admin@local.dev / admin · qa@local.dev / qa
-              </p>
-            )}
-          </form>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void onOidc()}
-            className="motion-btn-primary w-full rounded-[10px] bg-[#2563eb] px-5 py-3 text-sm font-medium text-white hover:bg-[#1d4ed8]"
-          >
-            Sign in with SSO →
-          </button>
-        )}
+          )}
 
-        <p className="mt-5 text-xs" style={{ color: "var(--text-muted)" }}>
-          You will be redirected to your OIDC provider for authentication.
-        </p>
-
-        <div className="mt-4">
-          <Link
-            to="/access-request"
-            className="text-xs underline"
-            style={{ color: "var(--text-secondary)" }}
-          >
-            Don&apos;t have access yet? Request access →
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5 text-xs">
+            <Link to="/request-access" className="font-medium text-slate-600 underline hover:text-slate-900">
+              Don&apos;t have access yet? Request access →
+            </Link>
+            <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-wider text-slate-400">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#2563eb]" />
+              PKCE · Firebase
+            </span>
+          </div>
         </div>
-      </div>
-
-      <div
-        className="mt-8 text-center uppercase"
-        style={{
-          fontSize: "10px",
-          letterSpacing: "0.14em",
-          color: "var(--text-muted)",
-        }}
-      >
-        • OIDC • PKCE ENCRYPTED
       </div>
     </div>
   );
