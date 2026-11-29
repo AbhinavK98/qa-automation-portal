@@ -6,12 +6,14 @@ import {
   Gauge,
   LogOut,
   Map,
+  Menu,
   MessageSquare,
   PlayCircle,
   Settings,
   TableProperties,
   UserRound,
   Users,
+  X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -46,9 +48,11 @@ export function Layout() {
   const reducedMotion = useReducedMotion();
   const [routeLoading, setRouteLoading] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const firstRender = useRef(true);
 
   useEffect(() => {
+    setMobileNavOpen(false);
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -58,6 +62,15 @@ export function Layout() {
     const t = window.setTimeout(() => setRouteLoading(false), 360);
     return () => window.clearTimeout(t);
   }, [location.pathname, reducedMotion]);
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileNavOpen]);
 
   if (loading) {
     return (
@@ -71,23 +84,75 @@ export function Layout() {
   }
 
   return (
-    <div className="app-shell flex min-h-screen" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
+    <div className="app-shell flex min-h-screen flex-col lg:flex-row" style={{ backgroundColor: "var(--bg-canvas)", color: "var(--text-primary)" }}>
       <ErrorBar />
-      <aside
-        className="dashboard-sidebar sticky top-0 flex h-screen w-[240px] shrink-0 flex-col bg-white"
-        style={{ borderRight: "1px solid var(--border-subtle)" }}
-      >
-        {/* Brand Header */}
-        <div className="dashboard-brand flex items-center gap-2.5 border-b border-slate-200 px-4 py-4">
+
+      {/* Mobile / Tablet Top Chrome */}
+      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-2.5 backdrop-blur-sm lg:hidden">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            aria-label="Open navigation"
+            aria-expanded={mobileNavOpen}
+            onClick={() => setMobileNavOpen(true)}
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
           <span
             className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
             style={{ backgroundColor: "var(--primary-blue)" }}
           >
             QA
           </span>
-          <div data-sidebar-logo className="truncate text-sm font-semibold text-slate-900">
-            QA Automation Portal
+          <span className="truncate text-sm font-semibold text-slate-900">QA Automation Portal</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setFeedbackOpen(true)}
+          className="min-h-[36px] rounded-full bg-[#475569] px-3 py-1 text-[11px] font-semibold tracking-wide text-white hover:bg-[#2563eb]"
+        >
+          FEEDBACK
+        </button>
+      </header>
+
+      {/* Mobile Drawer Backdrop */}
+      {mobileNavOpen && (
+        <div
+          className="modal-backdrop-enter fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs lg:hidden"
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={cn(
+          "dashboard-sidebar fixed inset-y-0 left-0 z-50 flex h-screen w-[240px] shrink-0 flex-col bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:z-auto lg:translate-x-0",
+          mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full",
+        )}
+        style={{ borderRight: "1px solid var(--border-subtle)" }}
+      >
+        {/* Brand Header */}
+        <div className="dashboard-brand flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-xs font-bold text-white"
+              style={{ backgroundColor: "var(--primary-blue)" }}
+            >
+              QA
+            </span>
+            <div data-sidebar-logo className="truncate text-sm font-semibold text-slate-900">
+              QA Automation Portal
+            </div>
           </div>
+          <button
+            type="button"
+            aria-label="Close navigation"
+            onClick={() => setMobileNavOpen(false)}
+            className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Navigation */}
@@ -148,19 +213,19 @@ export function Layout() {
         </div>
       </aside>
 
-      {/* Right-edge floating vertical feedback trigger */}
+      {/* Right-edge floating vertical feedback trigger (desktop/tablet) */}
       <button
         type="button"
         onClick={() => setFeedbackOpen(true)}
         style={{ transform: "translateY(-50%) rotate(-90deg)" }}
-        className="feedback-trigger-pill fixed top-1/2 -right-7 z-30 rounded-t-lg bg-[#475569] px-4 py-1.5 text-[11px] font-semibold tracking-widest text-white shadow-md"
+        className="feedback-trigger-pill fixed top-1/2 -right-7 z-30 hidden rounded-t-lg bg-[#475569] px-4 py-1.5 text-[11px] font-semibold tracking-widest text-white shadow-md md:block"
       >
         FEEDBACK
       </button>
 
       <FeedbackWidget open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
 
-      <main className="app-main min-w-0 flex-1 p-7">
+      <main className="app-main min-w-0 flex-1 p-4 sm:p-6 lg:p-7">
         {routeLoading && <div key={`bar-${location.pathname}`} className="motion-route-bar" />}
         <div key={location.pathname} className="motion-route-enter">
           <Outlet />
@@ -176,7 +241,7 @@ function NavItem({ to, label, icon: Icon }: { to: string; label: string; icon: t
       to={to}
       className={({ isActive }) =>
         cn(
-          "sidebar-nav-item flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px]",
+          "sidebar-nav-item flex min-h-[44px] items-center gap-2.5 rounded-lg px-3 py-2.5 text-[13px] lg:min-h-0 lg:py-2",
           isActive
             ? "sidebar-nav-active"
             : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",

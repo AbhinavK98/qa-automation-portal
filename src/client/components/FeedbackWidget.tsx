@@ -197,8 +197,8 @@ export function FeedbackWidget({ open, onClose }: FeedbackWidgetProps) {
         <div className="h-1 w-full bg-gradient-to-r from-[#2563eb] via-amber-400 to-[#2563eb]" />
 
         {/* Tabs Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 pt-3">
-          <div className="flex gap-5 text-xs font-medium">
+        <div className="flex items-center justify-between border-b border-slate-200 px-4 pt-3 sm:px-5">
+          <div className="flex gap-3 overflow-x-auto text-xs font-medium sm:gap-5">
             {(
               [
                 { id: "new", label: "New feedback" },
@@ -211,7 +211,7 @@ export function FeedbackWidget({ open, onClose }: FeedbackWidgetProps) {
                 type="button"
                 onClick={() => setTab(t.id)}
                 className={cn(
-                  "border-b-2 pb-2.5 transition-colors",
+                  "min-h-[40px] shrink-0 border-b-2 pb-2.5 transition-colors",
                   tab === t.id
                     ? "border-[#2563eb] font-semibold text-[#2563eb]"
                     : "border-transparent text-slate-500 hover:text-slate-800",
@@ -224,7 +224,7 @@ export function FeedbackWidget({ open, onClose }: FeedbackWidgetProps) {
           <button
             type="button"
             onClick={handleClose}
-            className="mb-2 rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            className="mb-1 inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             aria-label="Close"
           >
             <X className="h-4 w-4" />

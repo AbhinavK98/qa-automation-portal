@@ -334,7 +334,7 @@ export function RunConfigPage() {
       )}
 
       {/* Sticky Bottom Action Bar */}
-      <div className="fixed right-0 bottom-0 left-[240px] z-20 flex items-center justify-between border-t border-slate-200 bg-white/95 px-7 py-3 backdrop-blur-sm">
+      <div className="fixed right-0 bottom-0 left-0 z-20 flex items-center justify-between border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-7 lg:left-[240px]">
         <div className="tabular-nums text-xs font-medium text-slate-500">
           {selected.length} / {tests.length} selected
         </div>
@@ -342,7 +342,7 @@ export function RunConfigPage() {
           <button
             type="button"
             onClick={() => setSelected([])}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
+            className="min-h-[40px] rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             Cancel
           </button>
@@ -350,7 +350,7 @@ export function RunConfigPage() {
             type="button"
             disabled={!selected.length || !environmentId || dispatching}
             onClick={() => void trigger()}
-            className="motion-btn-primary rounded-lg bg-[#2563eb] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40"
+            className="motion-btn-primary min-h-[40px] rounded-lg bg-[#2563eb] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1d4ed8] disabled:opacity-40"
           >
             Start Run
           </button>

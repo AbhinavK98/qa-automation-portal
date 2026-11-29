@@ -138,8 +138,8 @@ export function LoginPage() {
 
       {/* Centered Enterprise Login Card */}
       <div
-        className="enterprise-card-elevated motion-card-enter w-full text-center"
-        style={{ maxWidth: "460px", padding: "48px 40px", "--card-index": 1 } as CSSProperties}
+        className="enterprise-card-elevated motion-card-enter w-full p-6 text-center sm:p-10 md:px-10 md:py-12"
+        style={{ maxWidth: "460px", "--card-index": 1 } as CSSProperties}
       >
         <h1
           className="font-bold tracking-tight"

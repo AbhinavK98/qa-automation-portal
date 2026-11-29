@@ -134,7 +134,7 @@ export function RunsPage() {
           ))}
         </select>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">STATUS:</span>
           {(
             [
@@ -177,13 +177,13 @@ export function RunsPage() {
           ))}
         </select>
 
-        <div className="relative min-w-[200px] flex-1">
+        <div className="relative w-full min-w-0 sm:min-w-[200px] sm:flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search title, run #, actor..."
-            className="w-full rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-8 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+            className="w-full rounded-full border border-slate-200 bg-slate-50 py-1.5 pr-3 pl-8 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
           />
         </div>
 
@@ -198,9 +198,56 @@ export function RunsPage() {
         </select>
       </div>
 
-      {/* Data Table */}
-      <div className="enterprise-card overflow-x-auto">
-        <table className="w-full text-left text-xs">
+      {/* Mobile Card List (< md) */}
+      <div className="space-y-2.5 md:hidden">
+        {!data &&
+          [0, 1, 2].map((i) => (
+            <div key={i} className="motion-skeleton motion-loop h-24 rounded-[10px] border border-slate-200" />
+          ))}
+        {filtered.map((r, idx) => {
+          const key = `${r.projectId}-${r.id}`;
+          return (
+            <div
+              key={key}
+              style={{ "--row-index": Math.min(idx, 10) } as CSSProperties}
+              className={cn(
+                "enterprise-card motion-row-enter space-y-2 p-4 text-xs",
+                pulsing.has(key) && "motion-row-status-pulse",
+              )}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="tabular-nums font-mono font-semibold text-slate-700">
+                  #{r.runNumber} · {r.projectId}
+                </span>
+                <StatusBadge status={r.conclusion ?? r.status} />
+              </div>
+              <div className="text-sm font-medium text-slate-900">{r.displayTitle}</div>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-slate-500">
+                <span>{r.triggeredBy} · {r.durationMs != null ? `${Math.round(r.durationMs / 1000)}s` : "—"}</span>
+                <div className="flex items-center gap-3">
+                  {r.cancelable && (
+                    <button type="button" className="font-medium text-[#dc2626]" onClick={() => void cancel(r.projectId, r.id)}>
+                      Cancel
+                    </button>
+                  )}
+                  <Link className="font-medium text-[#2563eb]" to={`/runs/${r.projectId}/${r.id}`}>
+                    More details →
+                  </Link>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        {data && filtered.length === 0 && (
+          <div className="enterprise-card p-6 text-center text-xs text-slate-400">
+            No workflow runs matched your filters.
+          </div>
+        )}
+      </div>
+
+      {/* Desktop Data Table (>= md) */}
+      <div className="enterprise-card hidden overflow-x-auto md:block">
+        <table className="w-full min-w-[760px] text-left text-xs">
           <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             <tr>
               <th className="px-4 py-3">RUN ID</th>

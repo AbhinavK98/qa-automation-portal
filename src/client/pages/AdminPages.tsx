@@ -95,14 +95,14 @@ export function AdminUsersPage() {
           <input
             required
             type="email"
-            className="min-w-[180px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
+            className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 sm:min-w-[180px] sm:flex-1"
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
           <input
             required
-            className="min-w-[150px] flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900"
+            className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 sm:min-w-[150px] sm:flex-1"
             placeholder="Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
@@ -550,7 +550,7 @@ export function AdminFeedbackPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, email, or message..."
-          className="min-w-[220px] flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white"
+          className="w-full min-w-0 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500 focus:bg-white sm:min-w-[220px] sm:flex-1"
         />
         <select
           value={categoryFilter}

@@ -111,7 +111,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
       <div
         className="tabular-nums absolute flex items-baseline"
         style={{
-          fontSize: "5.5rem",
+          fontSize: "clamp(3.25rem, 12vw, 5.5rem)",
           fontWeight: 200,
           lineHeight: 1,
           color: "var(--text-primary)",
@@ -157,7 +157,7 @@ export function WelcomeSplash({ ready, userName, onComplete }: WelcomeSplashProp
         </div>
         <div
           style={{
-            fontSize: "2.4rem",
+            fontSize: "clamp(1.75rem, 6vw, 2.4rem)",
             fontWeight: 500,
             color: "var(--text-primary)",
             marginTop: "6px",

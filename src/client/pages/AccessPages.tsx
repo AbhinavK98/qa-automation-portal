@@ -116,7 +116,7 @@ export function AccessRequestPage() {
         <form
           onSubmit={(e) => void submit(e)}
           style={{ "--card-index": 1 } as CSSProperties}
-          className="enterprise-card-elevated motion-card-enter w-full max-w-[560px] p-9"
+          className="enterprise-card-elevated motion-card-enter w-full max-w-[560px] p-5 sm:p-9"
         >
           <Link to="/login" className="text-xs font-medium text-slate-500 hover:text-slate-800">
             ← Back to sign in
