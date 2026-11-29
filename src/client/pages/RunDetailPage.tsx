@@ -5,6 +5,7 @@ import { runDetailsSchema, ticketSchema } from "../../shared/schemas";
 import { api } from "../lib/api";
 import { cn } from "../lib/cn";
 import { useNotify } from "../lib/notify";
+import { QaLoader3d } from "../components/QaLoader3d";
 import { StatusBadge } from "../components/StatusBadge";
 
 export function RunDetailPage() {
@@ -38,7 +39,9 @@ export function RunDetailPage() {
   if (!data) {
     return (
       <div className="space-y-4">
-        <div className="motion-skeleton motion-loop h-14 w-72 max-w-full rounded-lg" />
+        <div className="enterprise-card flex justify-center py-8">
+          <QaLoader3d label="Fetching Run Telemetry…" sublabel="Streaming GitHub Actions jobs & logs" />
+        </div>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="motion-skeleton motion-loop h-64 rounded-xl border border-slate-200" />
           <div className="motion-skeleton motion-loop h-64 rounded-xl border border-slate-200" />

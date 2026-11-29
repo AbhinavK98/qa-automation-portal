@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { catalogSchema, runsListSchema, summarySchema } from "../../shared/schemas";
 import { api } from "../lib/api";
+import { QaLoader3d } from "../components/QaLoader3d";
 import { useTilt3d } from "../lib/motion3d";
 import { useNotify } from "../lib/notify";
 import { useSession } from "../lib/session";
@@ -34,19 +35,12 @@ export function SummaryPage() {
   if (!data) {
     return (
       <div className="space-y-6">
-        <div className="flex flex-wrap gap-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="motion-skeleton motion-loop h-8 w-36 rounded-full" />
-          ))}
+        <div className="enterprise-card flex justify-center py-8">
+          <QaLoader3d label="Analyzing Test Metrics…" sublabel="Aggregating Playwright runs & pass rates" />
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => (
             <div key={i} className="motion-skeleton motion-loop h-[112px] rounded-[10px] border border-slate-200" />
-          ))}
-        </div>
-        <div className="grid gap-5 lg:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="motion-skeleton motion-loop h-[250px] rounded-[10px] border border-slate-200" />
           ))}
         </div>
       </div>

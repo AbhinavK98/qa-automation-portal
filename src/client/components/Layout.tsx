@@ -23,6 +23,7 @@ import { useSession } from "../lib/session";
 import { useReducedMotion } from "../lib/settings";
 import { clearBooted } from "./WelcomeSplash";
 import { FeedbackWidget } from "./FeedbackWidget";
+import { QaLoader3d } from "./QaLoader3d";
 
 const links = [
   { to: "/summary", label: "Summary", icon: Gauge },
@@ -59,7 +60,7 @@ export function Layout() {
     }
     if (reducedMotion) return;
     setRouteLoading(true);
-    const t = window.setTimeout(() => setRouteLoading(false), 360);
+    const t = window.setTimeout(() => setRouteLoading(false), 460);
     return () => window.clearTimeout(t);
   }, [location.pathname, reducedMotion]);
 
@@ -225,8 +226,18 @@ export function Layout() {
 
       <FeedbackWidget open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
 
-      <main className="app-main min-w-0 flex-1 p-4 sm:p-6 lg:p-7">
+      <main className="app-main relative min-w-0 flex-1 p-4 sm:p-6 lg:p-7">
         {routeLoading && <div key={`bar-${location.pathname}`} className="motion-route-bar" />}
+        {routeLoading && (
+          <div
+            aria-hidden="true"
+            className="modal-backdrop-enter pointer-events-none fixed inset-0 z-30 flex items-center justify-center bg-[#f8fafc]/70 backdrop-blur-[2px] lg:left-[240px]"
+          >
+            <div className="enterprise-card-elevated specular-card px-8 py-6">
+              <QaLoader3d compact label="Loading QA Module…" sublabel="Syncing workspace state" />
+            </div>
+          </div>
+        )}
         <div key={location.pathname} className="motion-route-enter">
           <Outlet />
         </div>
