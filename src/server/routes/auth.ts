@@ -4,7 +4,7 @@ import { exchangeOidcCode, oidcAuthorizeUrl } from "../auth/oidc.js";
 import { issueSession } from "../auth/session.js";
 import { listProjects } from "../db/catalog.js";
 import { putAccessRequest, putActivity } from "../db/users.js";
-import { sendMail } from "../email/mailer.js";
+import { renderAccessRequestEmail, sendMail } from "../email/mailer.js";
 import { signInWithFirebasePassword, verifyFirebaseIdToken } from "../firebase/google-auth.js";
 import { json } from "../http/context.js";
 import { HttpError } from "../http/errors.js";
@@ -77,17 +77,20 @@ export function registerAuthRoutes(router: Router): void {
     const parsed = accessRequestSchema.safeParse(ctx.body);
     if (!parsed.success) throw new HttpError(400, "Invalid payload");
     const saved = await putAccessRequest(parsed.data);
-    try {
-      await sendMail(
-        cfg.BOOTSTRAP_SUPERADMIN_EMAIL,
-        `[QA Portal] Access request from ${parsed.data.name}`,
-        `<p><strong>${parsed.data.name}</strong> (${parsed.data.email}) requested <strong>${parsed.data.requestType}</strong> access${parsed.data.targetProject ? ` for <code>${parsed.data.targetProject}</code>` : ""}.</p><p>${parsed.data.reason ?? ""}</p>`,
-        `${parsed.data.name} (${parsed.data.email}) requested ${parsed.data.requestType} access. ${parsed.data.reason ?? ""}`,
-      );
-    } catch {
-      /* SMTP may be offline in local dev */
-    }
-    json(ctx, 201, { ok: true, requestId: saved.requestId });
+    const notifyTo = cfg.ACCESS_REQUEST_NOTIFY_EMAIL.trim() || cfg.BOOTSTRAP_SUPERADMIN_EMAIL;
+    const mail = renderAccessRequestEmail({
+      requestId: saved.requestId,
+      name: parsed.data.name,
+      email: parsed.data.email,
+      requestType: parsed.data.requestType ?? "PROJECT",
+      targetProject: parsed.data.targetProject,
+      forSelf: parsed.data.forSelf ?? true,
+      beneficiaryName: parsed.data.beneficiaryName,
+      beneficiaryEmail: parsed.data.beneficiaryEmail,
+      reason: parsed.data.reason,
+    });
+    const emailSent = await sendMail(notifyTo, mail.subject, mail.html, mail.text);
+    json(ctx, 201, { ok: true, requestId: saved.requestId, emailSent });
   }, { auth: false });
 
   router.post("/api/activity/ping", async (ctx) => {

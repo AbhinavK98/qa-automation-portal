@@ -23,6 +23,22 @@ services:
         value: "false"
       - key: FIREBASE_PROJECT_ID
         value: qa-automation-portal-ebd28
+      - key: ACCESS_REQUESTS_TABLE
+        value: access_requests
+      - key: ACCESS_REQUEST_NOTIFY_EMAIL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
       - key: GITHUB_APP_ID
         value: "5955889"
       - key: SESSION_SECRET

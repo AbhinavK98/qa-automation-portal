@@ -19,7 +19,7 @@ import {
   putUser,
   syncProjectAssignments,
 } from "../db/users.js";
-import { sendMail } from "../email/mailer.js";
+import { renderAccessApprovedEmail, sendMail } from "../email/mailer.js";
 import { cfg } from "../config.js";
 import { json, type Ctx } from "../http/context.js";
 import { HttpError } from "../http/errors.js";
@@ -83,6 +83,12 @@ export function registerAdminRoutes(router: Router): void {
     const res = await approveAccessRequest(ctx.params.id);
     if (!res) throw new HttpError(404, "Not found");
     await putActivity(ctx.user!.sub, "approve_access_request", ctx.params.id);
+    const mail = renderAccessApprovedEmail({
+      name: res.user.name,
+      role: res.user.role,
+      targetProject: res.user.projectIds[0],
+    });
+    await sendMail(res.user.email, mail.subject, mail.html, mail.text);
     json(ctx, 200, { ok: true, user: res.user });
   });
 

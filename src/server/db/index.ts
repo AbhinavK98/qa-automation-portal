@@ -15,6 +15,7 @@ export function tables() {
   return {
     catalog: cfg.CATALOG_TABLE,
     users: cfg.USERS_TABLE,
+    accessRequests: cfg.ACCESS_REQUESTS_TABLE,
     feedback: cfg.FEEDBACK_TABLE,
     runConfigs: cfg.RUN_CONFIGS_TABLE,
     userdata: cfg.USERDATA_TABLE,

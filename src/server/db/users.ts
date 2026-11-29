@@ -210,16 +210,26 @@ export async function putAccessRequest(req: {
     GSI1PK: "ACCESS_REQUESTS",
     GSI1SK: `STATUS#${status}#${createdAt}`,
   };
-  await getStore().put(tables().users, item);
+  await getStore().put(tables().accessRequests, item);
   return item;
 }
 
 export async function listAccessRequests() {
-  const items = await getStore().query(tables().users, {
-    indexName: "GSI1",
-    pk: "ACCESS_REQUESTS",
-  });
-  return items
+  const [primaryItems, legacyItems] = await Promise.all([
+    getStore().query(tables().accessRequests, {
+      indexName: "GSI1",
+      pk: "ACCESS_REQUESTS",
+    }),
+    getStore().query(tables().users, {
+      indexName: "GSI1",
+      pk: "ACCESS_REQUESTS",
+    }),
+  ]);
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const item of [...legacyItems, ...primaryItems]) {
+    byId.set(String(item.requestId), item);
+  }
+  return Array.from(byId.values())
     .map((i) => ({
       requestId: String(i.requestId),
       requestType: (i.requestType as "PROJECT" | "ADMIN") ?? "PROJECT",
@@ -237,7 +247,9 @@ export async function listAccessRequests() {
 }
 
 export async function approveAccessRequest(requestId: string) {
-  const item = await getStore().get(tables().users, `ACCESS_REQUEST#${requestId}`, "META");
+  const item =
+    (await getStore().get(tables().accessRequests, `ACCESS_REQUEST#${requestId}`, "META")) ??
+    (await getStore().get(tables().users, `ACCESS_REQUEST#${requestId}`, "META"));
   if (!item) return undefined;
   const targetEmail =
     item.forSelf === false && item.beneficiaryEmail
@@ -271,6 +283,6 @@ export async function approveAccessRequest(requestId: string) {
     GSI1PK: "ACCESS_REQUESTS",
     GSI1SK: `STATUS#APPROVED#${String(item.createdAt)}`,
   };
-  await getStore().put(tables().users, updated);
+  await getStore().put(tables().accessRequests, updated);
   return { request: updated, user };
 }
