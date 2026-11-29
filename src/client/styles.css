@@ -920,6 +920,22 @@ input[type="checkbox"]:checked {
 }
 
 /* ==========================================================================
+   Sliding Sign-In / Sign-Up Auth Container (Desktop)
+   ========================================================================== */
+
+.auth-panel-transition {
+  transition:
+    transform 650ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 450ms var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.auth-overlay-transition {
+  transition: transform 650ms cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+
+/* ==========================================================================
    Global polish, interaction states, and responsive application shell
    ========================================================================== */
 
